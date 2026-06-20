@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WGTBAM 2.0 Prep AI</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- external libraries for extra features -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="glowing-orb bg-orb-1"></div>
+    <div class="glowing-orb bg-orb-2"></div>
+
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap gold-icon"></i>
+                <span>WGTBAM <span class="accent-text">2.0 Prep AI</span></span>
+            </div>
+            <div class="header-actions">
+                <button id="leaderboard-btn" class="icon-btn" title="View Leaderboard">
+                    <i class="fa-solid fa-trophy"></i>
+                </button>
+                <button id="settings-btn" class="icon-btn" title="Settings / API Key">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            <!-- Hero / Configuration Panel -->
+            <section id="config-panel" class="glass-card active-section">
+                <div class="hero-section">
+                    <h1>Who Gets To Be A <br><span class="pulsing-gold">Millionaire?</span></h1>
+                    <p class="hero-subtitle">Prepare intelligently with adaptive AI-generated questions tailored for the WGTBAM 2.0 competition.</p>
+                </div>
+
+                <div class="setup-grid">
+                    <!-- Step 1: Select Category -->
+                    <div class="setup-section">
+                        <h3 class="section-title"><span class="step-num">1</span> Choose Category</h3>
+                        <div class="categories-grid">
+                            <div class="category-card active" data-category="General Affairs">
+                                <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
+                                <h4>General Affairs</h4>
+                                <p>Global and national events</p>
+                            </div>
+                            <div class="category-card" data-category="Governance & OAU History">
+                                <div class="card-icon"><i class="fa-solid fa-landmark"></i></div>
+                                <h4>Governance & OAU History</h4>
+                                <p>Great Ife history & student politics</p>
+                            </div>
+                            <div class="category-card" data-category="Sports">
+                                <div class="card-icon"><i class="fa-solid fa-running"></i></div>
+                                <h4>Sports</h4>
+                                <p>Local and international athletics</p>
+                            </div>
+                            <div class="category-card" data-category="Entertainment">
+                                <div class="card-icon"><i class="fa-solid fa-clapperboard"></i></div>
+                                <h4>Entertainment</h4>
+                                <p>Nollywood, pop culture & music</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Difficulty & Length -->
+                    <div class="setup-section-inline">
+                        <div class="form-group">
+                            <h3 class="section-title"><span class="step-num">2</span> Difficulty</h3>
+                            <div class="segmented-control" id="difficulty-control">
+                                <button class="segment-btn active" data-value="Easy">Easy</button>
+                                <button class="segment-btn" data-value="Medium">Medium</button>
+                                <button class="segment-btn" data-value="Hard">Hard</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <h3 class="section-title"><span class="step-num">3</span> Questions Count</h3>
+                            <div class="segmented-control" id="count-control">
+                                <button class="segment-btn active" data-value="5">5</button>
+                                <button class="segment-btn" data-value="10">10</button>
+                                <button class="segment-btn" data-value="15">15</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button id="start-game-btn" class="primary-btn pulse">
+                        <i class="fa-solid fa-play"></i> Generate Prep Quiz
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading View -->
+            <section id="loading-panel" class="glass-card hidden-section">
+                <div class="loader-container">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h2 class="loading-title">Gemini API is generating questions...</h2>
+                    <p class="loading-desc">Tailoring balanced multiple-choice questions for your choice.</p>
+                </div>
+            </section>
+
+            <!-- Quiz Play Panel -->
+            <section id="quiz-panel" class="glass-card hidden-section">
+                <div class="quiz-header">
+                    <div class="quiz-meta">
+                        <span id="current-category" class="tag">General Affairs</span>
+                        <span id="current-difficulty" class="tag">Medium</span>
+                    </div>
+                    <div class="timer-container" id="timer-box">
+                        <span id="timer-count">30</span>s
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span>Question <strong id="current-q-num">1</strong> of <strong id="total-q-num">10</strong></span>
+                        <span id="points-display">Points: 0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <div class="question-box">
+                    <h2 id="question-text">Generating active query text right here?</h2>
+                </div>
+
+                <div class="options-container" id="options-grid">
+                    <button class="option-btn" data-option="A">
+                        <span class="option-prefix">A</span>
+                        <span class="option-text">Option Text</span>
+                    </button>
+                    <button class="option-btn" data-option="B">
+                        <span class="option-prefix">B</span>
+                        <span class="option-text">Option Text</span>
+                    </button>
+                    <button class="option-btn" data-option="C">
+                        <span class="option-prefix">C</span>
+                        <span class="option-text">Option Text</span>
+                    </button>
+                    <button class="option-btn" data-option="D">
+                        <span class="option-prefix">D</span>
+                        <span class="option-text">Option Text</span>
+                    </button>
+                </div>
+
+                <div class="quiz-footer">
+                    <button id="next-q-btn" class="secondary-btn" disabled>
+                        Next Question <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Quiz Results Panel -->
+            <section id="result-panel" class="glass-card hidden-section">
+                <div class="result-celebration">
+                    <div class="trophy-wrapper">
+                        <i class="fa-solid fa-trophy golden-trophy animate-bounce"></i>
+                    </div>
+                    <h1 id="result-status">Excellent!</h1>
+                    <div class="score-badge">
+                        <span id="result-score">8</span> / <span id="result-total">10</span>
+                    </div>
+                    <p id="result-feedback" class="feedback-desc">You are standardizing your path toward WGTBAM 2.0 excellence.</p>
+                </div>
+
+                <div class="result-actions">
+                    <button id="copy-questions-btn" class="utility-btn" title="Copy Questions text">
+                        <i class="fa-solid fa-copy"></i> Copy Questions
+                    </button>
+                    <button id="download-pdf-btn" class="utility-btn" title="Save Questions as PDF">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF
+                    </button>
+                    <button id="share-btn" class="utility-btn" title="Share your score">
+                        <i class="fa-solid fa-share-nodes"></i> Share Score
+                    </button>
+                </div>
+
+                <hr class="divider">
+
+                <div class="action-bar centering">
+                    <button id="restart-btn" class="primary-btn">
+                        <i class="fa-solid fa-rotate-left"></i> Start New Quiz
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-text">
+            <p>Prepare smart. Realize your potential. Created for WGTBAM 2.0 contestants.</p>
+        </footer>
+    </div>
+
+    <!-- Modal: Settings (API Key Config) -->
+    <div id="settings-modal" class="modal-overlay hidden-modal">
+        <div class="modal-box glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-key text-gold"></i> Google Gemini Settings</h3>
+                <button id="close-settings-btn" class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-instruction">This prep application connects to Google AI Studio to generate real-time, dynamic questions. Please enter your Gemini API Key below.</p>
+                
+                <div class="input-container">
+                    <label for="api-key-input">Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="AIzaSy...">
+                </div>
+                
+                <p class="api-guide">Your key remains locally on your device storage and is sent directly to Google's API servers.</p>
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings-btn" class="primary-btn">Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Leaderboard -->
+    <div id="leaderboard-modal" class="modal-overlay hidden-modal">
+        <div class="modal-box glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-ranking-star text-gold"></i> Prep Leaderboard</h3>
+                <button id="close-leaderboard-btn" class="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="leaderboard-table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Category</th>
+                                <th>Difficulty</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            <!-- Injected dynamically via script.js -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="leaderboard-empty" class="empty-state hidden-element">
+                    <p>No recorded scores yet. Start completing quizzes to write history!</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="clear-leaderboard-btn" class="danger-btn">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
